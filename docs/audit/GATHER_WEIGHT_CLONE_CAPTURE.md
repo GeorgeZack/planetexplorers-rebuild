@@ -45,4 +45,14 @@ In this clone, the weight set inside an update is reported at end of frame but i
 - **Delta domain.** Ordinary engine updates; the frame deltas around the exit frames were 0.041–0.052 s.
 - **Scope.** The probe tests only the `OnStateExit` weight restore at `DoNothing` exit. The `OnStateUpdate` fade timing and the composition of the HerbDown pose itself are not qualified here.
 - **No IK.** The clone has no IK receiver. That this makes the IK pass inert is an engine assumption.
-- **Analysis.** The result above comes from an inline director analysis of the capture. No committed analyzer validates it yet.
+- **Thresholds.** The verdict uses fixed thresholds: an exit-frame pose under 0.01 m from idle and a next-frame pose over 0.1 m. They separate the observed values by an order of magnitude; they are not engine constants.
+
+## Analyzer
+
+`rebuild/tools/analyze_gather_weight_clone.py` is offline only. It rejects duplicate JSON keys, incomplete or reordered schedules, mismatched pre-update samples, nonfinite values and scaled time at a boundary. It requires exactly one weight-restore frame per cycle, a `DoNothing` transition before it and stable HerbDown on it. Its synthetic tests cover next-update and same-update classification and these failure cases. On the real capture it reports `next-update` for all three cycles. [The committed report](../reference/gather-20261128/weight-clone-analysis.json) binds the capture and analyzer hashes. Regenerate it to a fresh path with:
+
+```sh
+python3 rebuild/tools/analyze_gather_weight_clone.py \
+  /home/admin/.local/share/planet-explorers-sandbox-reference/pose-captures/gather-weight-clone-01.jsonl \
+  --report rebuild/build/gather-probe/gather-weight-clone-01-analysis-new.json
+```

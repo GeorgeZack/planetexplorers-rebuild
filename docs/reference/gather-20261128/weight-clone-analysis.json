@@ -1,0 +1,54 @@
+{
+  "schema": "pe-gather-weight-clone-analysis-1",
+  "capture_sha256": "37a17e900cf1389917bfeeba7a4a79654597a3225c4794ec5cc41d9fa6f6c546",
+  "capture_bytes": 13059545,
+  "analyzer_sha256": "6ecda2174a31e1b7e6d47af5848d6e780566c336b9e850476aa40aedf22be64f",
+  "frames": 990,
+  "bones": 83,
+  "thresholds_m": {
+    "near_idle": 0.01,
+    "moved": 0.1
+  },
+  "scaled_time_frames": {
+    "count": 203,
+    "first": 2439,
+    "last": 2658
+  },
+  "cycles": [
+    {
+      "cycle": 0,
+      "exit_frame": 2273,
+      "pre_weight": 1.84171654e-11,
+      "post_weight": 1,
+      "delta_time": 0.04413891,
+      "exit_pose_from_idle_m": 0.002093592066432421,
+      "next_pose_from_idle_m": 0.18925561416927278,
+      "verdict": "next-update"
+    },
+    {
+      "cycle": 1,
+      "exit_frame": 2662,
+      "pre_weight": 1.36417078e-21,
+      "post_weight": 1,
+      "delta_time": 0.0489220619,
+      "exit_pose_from_idle_m": 0.0016898123866163212,
+      "next_pose_from_idle_m": 0.2164143881654414,
+      "verdict": "next-update"
+    },
+    {
+      "cycle": 2,
+      "exit_frame": 2933,
+      "pre_weight": 4.67384077e-29,
+      "post_weight": 1,
+      "delta_time": 0.04065013,
+      "exit_pose_from_idle_m": 0.0020286679732250336,
+      "next_pose_from_idle_m": 0.18021286980815263,
+      "verdict": "next-update"
+    }
+  ],
+  "verdict": "next-update",
+  "limits": [
+    "Isolated clone without IK receivers; not live-player parity",
+    "Tests only the OnStateExit weight restore at FullBody DoNothing exit"
+  ]
+}
