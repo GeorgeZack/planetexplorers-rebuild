@@ -107,6 +107,29 @@ class GatherLauncherTests(unittest.TestCase):
     def test_v2_build_never_targets_first_capture_binaries(self):
         self.assertEqual(launcher.BUILD.name, 'gather-probe-v2')
 
+    def test_weight_clone_builds_separate_assembly_and_records_mode(self):
+        output = self.root / 'clone.jsonl'
+        with mock.patch.object(launcher, 'build', return_value=tuple(self.root/name for name in ('mono','shim','dll'))) as build, \
+             mock.patch.object(launcher, 'digest', return_value='a'*64), \
+             mock.patch.object(launcher.launch_reference, 'launch_command', return_value=(['game'], {})), \
+             mock.patch.object(launcher.launch_reference, 'prepare_settings'), \
+             mock.patch.object(launcher.launch_reference, 'prepare_unity_preferences'), \
+             mock.patch.object(launcher.subprocess, 'run', return_value=mock.Mock(returncode=0)):
+            self.assertEqual(launcher.main(['--user-data', str(self.root), '--output', str(output), '--launch', '--weight-clone']), 0)
+        game, directory, source = build.call_args.args
+        self.assertEqual((directory, source), (launcher.WEIGHT_BUILD, launcher.WEIGHT_SOURCE))
+        self.assertNotEqual(launcher.WEIGHT_BUILD, launcher.BUILD)
+        manifest = json.loads(output.with_suffix('.launch.json').read_text()) if output.with_suffix('.launch.json').exists() else \
+            json.loads(next(self.root.rglob('*.launch.json')).read_text())
+        self.assertTrue(manifest['weight_clone'])
+        self.assertFalse(manifest['outcomes'])
+
+    def test_weight_clone_and_outcomes_are_separate_launches(self):
+        with mock.patch.object(launcher, 'build') as build, \
+             mock.patch.object(launcher.launch_reference, 'launch_command', return_value=(['game'], {})):
+            self.assertEqual(launcher.main(['--user-data', str(self.root), '--output', str(self.root/'x.jsonl'), '--weight-clone', '--outcomes']), 1)
+        build.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

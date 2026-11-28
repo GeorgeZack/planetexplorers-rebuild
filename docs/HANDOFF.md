@@ -26,7 +26,7 @@ See [capture evidence](audit/GATHER_LIVE_CAPTURE.md), [pose diagnostic](audit/GA
 
 ## Next work
 
-Prepare isolated composed-pose evaluation: static leaf Play/Update(0) cannot establish ALWC timing because it reads Time.deltaTime. Follow section 4 of the [capture plan](audit/GATHER_COMMIT_CAPTURE_PLAN.md#4-layer-weight-boundary-in-an-isolated-clone): retain only audited behaviours, verify behaviour-instance isolation and record both the engine and manual-step deltas. Read source and existing captures first; identify the unresolved question and smallest useful capture before launching. Native immediate herb collection stays unchanged until qualification supports replacement.
+**Prepared November 27, not yet launched:** the live-controller weight clone (`reference_gather.py --weight-clone`, [plan section 4](audit/GATHER_COMMIT_CAPTURE_PLAN.md#4-layer-weight-boundary-in-an-isolated-clone)) compiles offline. The next step is one bounded launch, followed by an offline analyzer. Original preparation note: static leaf Play/Update(0) cannot establish ALWC timing because it reads Time.deltaTime. Follow section 4 of the [capture plan](audit/GATHER_COMMIT_CAPTURE_PLAN.md#4-layer-weight-boundary-in-an-isolated-clone): retain only audited behaviours, verify behaviour-instance isolation and record both the engine and manual-step deltas. Read source and existing captures first; identify the unresolved question and smallest useful capture before launching. Native immediate herb collection stays unchanged until qualification supports replacement.
 
 Then resume supported equipment draw/stow qualification; oxygen/water-state recovery remains a later survival audit. Keep shield, reactions, pounce and Town Defense gameplay gates closed.
 

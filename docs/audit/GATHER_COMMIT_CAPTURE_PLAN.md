@@ -55,6 +55,25 @@ Whether, and when, the skill instance starts stays **unqualified**. No planned f
 
 Even then, a clone result isolates the mechanism; it does not by itself establish live parity. The existing probe loader takes one assembly per launch, so this would be a second bounded launch with no gameplay input, separate from the commit capture. No clone or input code is written yet.
 
+**Offline audit, November 27, 2026 (source-derived and installed-asset inspection; nothing launched).**
+
+- `AnimatorLayerWeightCtr` has two callbacks, not one. `OnStateUpdate` lerps the layer weight toward 0 by `fadeoutSpeed * Time.deltaTime`; `OnStateExit` sets it to 1. Both affect the question.
+- Controller 779 in `sharedassets1.assets` binds exactly two `AnimatorLayerWeightCtr` instances (path IDs 1134 and 1240, `fadeoutSpeed` 5). Their `m_Script` points to path ID 557 in external file 1, `sharedassets0.assets`. The other behaviours use scripts 1916 and 1925 in the same file.
+- Retaining them in the staged bundle is therefore not a small change. The bundle would need an external reference from an asset bundle into a player `sharedassets` file. `validate_bundle` deliberately forbids externals and script types, and whether Unity 5.2.4 resolves such a reference from a bundle is unverified.
+- The alternative is to assign the unmodified loaded controller 779 to an isolated clone with no `AnimatorCtrl`. All behaviours would then run on that clone. `AnimatorEventSender` would fall back to `SendMessage` with `DontRequireReceiver`, and `AnimatorParamCtrl` touches only the clone's Animator. `PEAnimatorAudio_Human` may play sound and still needs auditing before this route is used.
+
+**Chosen route: live-controller clone (user decision, November 27, 2026).** The audio audit is done. `PEAnimatorAudio_Human.OnStateEnter` resolves gender only through `animator.GetComponentInParent<PeEntity>()`, and `OnStateUpdate` returns early unless the gender is 1 or 2. Its base class `PEAnimatorAudio` has no members. A parentless clone therefore cannot reach `AudioManager` (source-derived).
+
+The probe is `rebuild/tools/ReferenceGatherWeightClone.cs`, launched with `reference_gather.py --weight-clone`. It is compiled into its own directory, `rebuild/build/gather-weight-clone-1`, and refuses to run together with `--outcomes`. It is implemented and compiled offline only; **it has not been launched.**
+
+- **Clone.** A pure Transform copy of the live female skeleton, with no parent, plus a new Animator. That Animator shares the player's Avatar and the unmodified `FemaleAnimator2` controller. Its settings are `fireEvents=false`, `applyRootMotion=false`, `AlwaysAnimate`, Normal update mode and speed 1. The live player is only read.
+- **Isolation, checked every frame (fails closed).** No component other than the clone's Animator exists on the hierarchy. No clone behaviour instance ID appears among the player's. Every `AnimatorEventSender.m_AnimCtrl` stays null, and every `PEAnimatorAudio_Human.m_Gender` stays 0. The clone has no `OnAnimatorIK` receiver, so the Base Layer IK pass has no goals. That last point is an engine assumption and stays provisional.
+- **Drive.** After 90 settle frames, the only input is `SetTrigger("Gather")` on the clone. This is the same call `Action_Gather.DoAction` makes. The probe runs three cycles of 240 frames each, and stops at 60 s or 64 MiB. No gameplay input is needed after arming.
+- **Clock.** Ordinary engine updates are used, so the fader's `Time.deltaTime` and the Animator's update delta are the same engine delta. Every frame records `deltaTime` and `timeScale`, and results are labelled `engine-ordinary-update`.
+- **Samples.** A probe `Update`, which runs before the Normal-mode Animator update, records the layer weights the behaviours start from. End of frame then records per-layer weight, state, clocks and transition, plus every bone's model-space matrix. The analysis compares `DoNothing`-exit frames against the existing entry-pose diagnostic method, using the pre-update weight and the post-update weight.
+
+**Launch precondition.** Steam must be running normally, and the operator loads the `audit` slot as a female player before arming. Saves are hashed before and after, as for earlier captures. This clone result isolates the mechanism only; it does not establish live parity.
+
 ## 5. Not covered
 
 Neither capture qualifies:
