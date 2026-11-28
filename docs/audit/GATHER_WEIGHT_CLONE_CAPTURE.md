@@ -14,7 +14,7 @@ November 28, 2026. This capture answers the question in [capture plan section 4]
   - `Assembly-CSharp.dll`: `56d90949…d7d3`
   - `sharedassets1.assets`: `d9c65f82…3d67`
 - **Saves:** before launch, all 14 manual-slot files were hashed into `rebuild/build/gather-probe/manual-checkpoints-pre-weight-clone-20261127.sha256`. After the capture, `sha256sum -c` matched all 14 files, and the file count was unchanged. The user quit without saving.
-- **Output:** `pose-captures/gather-weight-clone-01.jsonl`, 13,059,545 bytes, SHA-256 `37a17e900cf1389917bfeeba7a4a79654597a3225c4794ec5cc41d9fa6f6c546`. The end record reads `complete` with 990 frames and no error.
+- **Output:** `pose-captures/gather-weight-clone-01.jsonl`, 13,059,545 bytes, SHA-256 `37a17e900cf1389917bfeeba7a4a79654597a3225c4794ec5cc41d9fa6f6c546`. The end record reads `complete` with 990 frames and no error. The launcher's exit record `gather-weight-clone-01.exit.json` reports return code −9 (signal 9) at `2026-11-28T15:21:37Z`, after the user quit. As with earlier sessions, this note does not attribute the signal to a cause.
 
 ## Isolation (observed)
 
